@@ -1,6 +1,14 @@
 # 강의영상 · 강의현장
 # episodes: '리더의 한 장면'·'일잘러의 한 장면' 시리즈 (series 생략 시 리더의 한 장면). youtube에 영상 ID를 넣으면 페이지에 영상이 바로 붙습니다.
 episodes:
+  - slug: asking-leader-2
+    title: AI 쓰는 팀원에게 일을 맡길 때, 팀장은 무엇을 더 말해야 할까
+    theme: 업무지시 · 묻는 리더 · 기준·범위·빈칸 · AI 시대 리더십
+    program: ai-leadership
+    thumb: ep-asking-leader-2.jpg
+    youtube: 1OeemOd2smM
+    shorts: nQc53bmgvec
+    desc: AI 비서에게 '예약해 줘' 한마디를 맡겼더니, 내가 하지 않은 말이 내 이름으로 나갔습니다. 팀장의 '가능하면 15일'은 팀원을 거쳐 AI까지 가는 동안 '꼭 15일'이 됩니다. AI 시대에 팀원에게 일을 맡길 때 더 붙여야 할 세 마디, 기준·범위·빈칸을 이야기합니다.
   - slug: two-umpires
     title: 실수를 말하는 팀, 덮는 팀 — 로봇 심판 시대의 두 심판
     theme: 심리적 안전감 · 실수를 덮는 팀 vs 말하는 팀 · AI 시대 리더십 · 명장면
