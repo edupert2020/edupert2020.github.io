@@ -1,6 +1,14 @@
 # 강의영상 · 강의현장
 # episodes: '리더의 한 장면'·'일잘러의 한 장면' 시리즈 (series 생략 시 리더의 한 장면). youtube에 영상 ID를 넣으면 페이지에 영상이 바로 붙습니다.
 episodes:
+  - slug: why-nine
+    title: AI가 다 풀었는데, 왜 9인지는 모른다
+    theme: AI 시대 팀원 육성 · 생각하는 순서 · 보고·피드백 질문 · AI 시대 리더십
+    program: ai-leadership
+    thumb: ep-why-nine.jpg
+    youtube: KrHqY7Dzolg
+    shorts: -xUtHvNUJgo
+    desc: 30분짜리 수학 시험, 한 학생은 23초 만에 AI를 켜고 "풀어줘"라고 입력했습니다. 점수는 AI를 쓴 쪽이 더 높았지만, 왜 9인지 묻자 돌아온 대답은 "모르지?". 시간이 있어도 먼저 AI에게 묻고 확인 없이 보고하는 팀원에게, 팀장이 정해 줄 수 있는 '생각하는 순서'를 이야기합니다.
   - slug: ai-decided
     title: 팀원에게 결정을 맡겼는데, AI가 결정했다
     theme: 위임 · 팀 AI 원칙 · 결정의 기준 · AI 시대 리더십
