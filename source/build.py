@@ -7,6 +7,7 @@ content/ 의 YAML·마크다운을 읽어 docs/ 에 정적 HTML을 만듭니다 
 """
 import json, os, re, shutil, sys, glob, base64, datetime
 import yaml, markdown
+import hashlib
 from jinja2 import Environment, BaseLoader
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -67,6 +68,8 @@ def reviews():
         meta['slug'] = os.path.splitext(os.path.basename(f))[0]
         meta['html'] = markdown.markdown(body)
         meta['date'] = str(meta['date'])
+        _cf = os.path.join(ROOT, 'assets', 'img', 'rv', meta['slug'] + '.jpg')
+        meta['cv'] = hashlib.md5(open(_cf, 'rb').read()).hexdigest()[:8] if os.path.exists(_cf) else '0'
         out.append(meta)
     return out
 REVIEWS = reviews()
@@ -333,7 +336,7 @@ FIELD = r'''
   <div class="rv-grid">
   {% for r in REVIEWS %}
     <a class="rv-card" href="{{ root }}field/{{ r.slug }}.html">
-      <span class="rv-cover img"><img src="{{ root }}assets/img/rv/{{ r.slug }}.jpg" alt="{{ r.course }} 표지" loading="lazy"></span>
+      <span class="rv-cover img"><img src="{{ root }}assets/img/rv/{{ r.slug }}.jpg?v={{ r.cv }}" alt="{{ r.course }} 표지" loading="lazy"></span>
       <span class="rv-t">{{ r.course }}</span><span class="rv-m">{{ r.org }}{% if r.target %} · {{ r.target }}{% endif %}</span>
     </a>
   {% endfor %}
@@ -359,7 +362,7 @@ ORGPAGE = r'''
 REVIEW = r'''
 <section class="page-head"><div class="wrap"><p class="crumb"><a href="{{ root }}field.html">강의현장</a> / 강의 후기</p><h1>{{ r.title }}</h1></div></section>
 <section class="section"><div class="wrap rv-wrap">
-  <figure class="rv-hero"><img src="{{ root }}assets/img/rv/{{ r.slug }}.jpg" alt="{{ r.course }} 표지"></figure>
+  <figure class="rv-hero"><img src="{{ root }}assets/img/rv/{{ r.slug }}.jpg?v={{ r.cv }}" alt="{{ r.course }} 표지"></figure>
   <div class="rv-info">
     <h2 class="rv-h">강의 개요</h2>
     <dl class="rv-dl">
