@@ -160,26 +160,70 @@ def place_photo(src, dest, pid):
     m = load_manifest(); m[dest] = pid; save_manifest(m)
 
 
-def make_cover(dest, org, course):
-    """사진이 없을 때 남색 바탕에 고객사·과정명을 쓴 표지를 만듦."""
+COVER_VER = 'auto2'
+
+
+def program_title(slug):
+    try:
+        for p in (yaml.safe_load(open(os.path.join(ROOT, 'content', 'programs.yml'), encoding='utf-8')) or {}).get('programs', []):
+            if p.get('slug') == slug:
+                return p.get('title') or ''
+    except Exception:
+        pass
+    return ''
+
+
+def cover_key(d):
+    return f"{COVER_VER}:{d.get('org')}|{d.get('course')}|{d.get('date')}|{d.get('venue') or ''}"
+
+
+def make_cover(dest, d):
+    """사진이 없을 때 쓰는 기본 표지: 흰 바탕 + 남색 띠, 과정명·고객사·날짜·강의장 (2026-12 디자인)."""
     from PIL import Image, ImageDraw, ImageFont
-    im = Image.new('RGB', (800, 450), (31, 56, 100)); dr = ImageDraw.Draw(im)
-    fb = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', 44, index=1)
-    fr = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 26, index=1)
-    lines, cur = [], ''
-    for w in course.split(' '):
-        t = (cur + ' ' + w).strip()
-        if dr.textlength(t, font=fb) > 660 and cur:
-            lines.append(cur); cur = w
-        else:
-            cur = t
-    lines.append(cur)
-    y = 225 - (len(lines) * 60 + 50) // 2
+    B = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+    R = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
+    f = lambda path, size: ImageFont.truetype(path, size, index=1)
+    W, H = 1600, 900
+    NAVY, PALE, GRAY, BLUE = (31, 56, 100), (228, 235, 243), (89, 89, 89), (47, 85, 151)
+    im = Image.new('RGB', (W, H), 'white'); dr = ImageDraw.Draw(im)
+    dr.rectangle([0, 0, 90, H], fill=NAVY); dr.rectangle([90, 0, 104, H], fill=(191, 205, 230))
+    org, course = str(d.get('org') or ''), str(d.get('course') or '')
+    # 과정명: 1220px 안에 줄바꿈, 너무 길면 글자 크기를 줄임
+    size = 86
+    while True:
+        ft = f(B, size); lines, cur = [], ''
+        for w in course.split(' '):
+            t = (cur + ' ' + w).strip()
+            if dr.textlength(t, font=ft) > 1220 and cur:
+                lines.append(cur); cur = w
+            else:
+                cur = t
+        lines.append(cur)
+        if len(lines) <= 2 or size <= 60:
+            break
+        size -= 8
+    lh = int(size * 1.25)
+    block = 80 + len(lines) * lh + 60 + 190          # 라벨 + 과정명 + 여백 + 정보 박스
+    y = max(110, (H - 110 - block) // 2)
+    dr.text((190, y), '강의 현장 후기', font=f(B, 34), fill=BLUE)
+    dr.line([190, y + 55, 330, y + 55], fill=NAVY, width=5)
+    y += 90
     for ln in lines:
-        dr.text((400, y), ln, font=fb, fill='white', anchor='mt'); y += 60
-    dr.text((400, y + 14), org, font=fr, fill=(200, 212, 232), anchor='mt')
+        dr.text((190, y), ln, font=ft, fill=NAVY); y += lh
+    y += 50
+    dr.rounded_rectangle([190, y, 1410, y + 190], radius=24, fill=PALE)
+    dr.text((240, y + 40), org, font=f(B, 52), fill=NAVY)
+    date = '.'.join(str(int(x)) if i else x for i, x in enumerate(str(d.get('date') or '').split('-'))) if d.get('date') else ''
+    if d.get('end_date') and d['end_date'] != d.get('date'):
+        date += '~' + '.'.join(str(int(x)) for x in d['end_date'].split('-')[1:])
+    info = '  ·  '.join(x for x in [date, str(d.get('venue') or '')] if x)
+    dr.text((240, y + 118), info, font=f(R, 34), fill=GRAY)
+    dr.text((190, 790), '허진호 강사  |  땡큐플러스', font=f(R, 30), fill=(120, 120, 120))
+    prog = program_title(d.get('program') or guess_program(course))
+    if prog:
+        dr.text((1410, 790), prog, font=f(B, 30), fill=BLUE, anchor='ra')
     im.save(os.path.join(RV_IMG, dest), 'JPEG', quality=88)
-    m = load_manifest(); m[dest] = f'auto:{org}|{course}'; save_manifest(m)
+    m = load_manifest(); m[dest] = cover_key(d); save_manifest(m)
 
 
 def sync_reviews(rows, out):
@@ -211,9 +255,9 @@ def sync_reviews(rows, out):
                     out['photos_needed'].append({'id': pid, 'dest': dest})
         else:
             dests = [f'{slug}.jpg']; keep_imgs.add(dests[0])
-            key = f"auto:{d['org']}|{d['course']}"
-            if man.get(dests[0]) != key or not os.path.exists(os.path.join(RV_IMG, dests[0])):
-                make_cover(dests[0], d['org'], d['course']); man = load_manifest()
+            if man.get(dests[0]) != cover_key(d) or not os.path.exists(os.path.join(RV_IMG, dests[0])):
+                make_cover(dests[0], d); man = load_manifest()
+                out.setdefault('auto_covers', []).append(f"{d['org']} {d['course']}")
         want[lid] = (d, rv, dests[1:])
     # 앱이 만든 사진 중 더 쓰지 않는 것 정리
     for dest in list(man):

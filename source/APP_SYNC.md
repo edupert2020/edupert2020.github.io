@@ -24,7 +24,9 @@
      후기를 내리거나 강의를 지우면 그 파일도 지움 → 결과의 reviews_written·reviews_removed·review_ids
    - 후기 사진: 결과의 `photos_needed`([{id, dest}])마다 `read_asset`(slug, id, max_bytes 4194304)으로 사진을 받고,
      결과에 나온 저장 파일 경로(Image source)로 `python3 source/sync_app.py --place <그 경로> <dest> <id>` 실행.
-     모두 넣은 뒤 2단계를 한 번 더 실행해 photos_needed가 비었는지 확인. (사진이 없는 후기는 남색 표지를 자동으로 만듦)
+     모두 넣은 뒤 2단계를 한 번 더 실행해 photos_needed가 비었는지 확인. (사진이 없는 후기는 흰 바탕·남색 띠의 기본 표지를 자동으로 만듦)
+   - 결과의 `auto_covers`에 후기가 있으면(기본 표지를 새로 만든 후기), 마지막 알림에 한 줄 덧붙여 강사에게 먼저 요청한다:
+     "○○ 후기는 기본 표지로 올렸습니다. 교안 표지 장표(첫 장)를 캡처해 앱 후기 화면 [현장 사진]의 첫 장으로 넣어 주시면 표지를 교안 표지로 바꿔 드립니다."
 4. added·updated·removed·reviews_written·reviews_removed가 모두 비어 있고 git status에 바뀐 파일이 없으면 여기서 끝(커밋하지 않음).
 5. `bash source/deploy.sh` → 빌드 결과가 저장소 최상위로 옮겨짐
 6. 커밋 메시지 `강의 이력 자동 반영: <고객사 과정명, ...>` 로 커밋하고 main에 푸시
